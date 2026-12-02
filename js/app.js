@@ -79,6 +79,14 @@
     const heading = $('.wizard-step.active h2', form);
     if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
   }
+  function hasPlausiblePhone(value) {
+    const number = value.trim().replace(/\s*(?:ext\.?|x|#)\s*\d{1,6}$/i, '');
+    if (!/^\+?[\d\s().-]+$/.test(number)) return false;
+    const digits = number.replace(/\D/g, '');
+    if (number.startsWith('+')) return /^[1-9]\d{6,14}$/.test(digits);
+    if (digits.startsWith('00')) return /^[1-9]\d{6,14}$/.test(digits.slice(2));
+    return digits.length >= 10 && digits.length <= 15;
+  }
   function validateStep(number) {
     const step = stepEls[number - 1];
     const requiredInputs = $$('input[required],select[required],textarea[required]', step).filter(el => !el.disabled);
@@ -93,6 +101,9 @@
         }
       } else if (field.type === 'checkbox') {
         if (!field.checked) { status.textContent = 'Please confirm the checkbox to continue.'; field.focus(); return false; }
+      } else if (field.name === 'customer_phone' && !hasPlausiblePhone(field.value)) {
+        status.textContent = 'Enter a valid phone number, such as (415) 555-0100 or +1 415 555 0100.';
+        field.focus(); return false;
       } else if (!field.validity.valid || !field.value.trim()) {
         status.textContent = 'Please check the highlighted field.';
         field.reportValidity(); field.focus(); return false;
