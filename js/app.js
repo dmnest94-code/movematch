@@ -1,197 +1,282 @@
 (() => {
   'use strict';
-  const $ = (selector, root = document) => root.querySelector(selector);
-  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const config = window.MOVEMATCH_CONFIG || {};
-  $('#year').textContent = String(new Date().getFullYear());
-  const phone = $('[data-contact="phone"]');
-  const email = $('[data-contact="email"]');
-  if (config.phoneDisplay && /^\+?[\d ()-]{7,22}$/.test(config.phoneE164 || '')) {
-    phone.textContent = config.phoneDisplay;
-    phone.href = 'tel:' + config.phoneE164.replace(/[^+\d]/g, '');
-    phone.hidden = false;
-  }
-  if (config.email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(config.email)) {
-    email.textContent = config.email;
-    email.href = 'mailto:' + config.email;
-    email.hidden = false;
-  }
-  const modal = $('#modal');
-  const wizard = $('.wizard');
+  const $ = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
+  const config = window.MOVEMATCH_CONFIG;
+  const engine = window.MoveMatchEngine;
+  const modal = $('#planner');
   const form = $('#move-form');
-  const stepEls = $$('.wizard-step', form);
-  const nextBtn = $('#wizard-next');
-  const submitBtn = $('#wizard-submit');
-  const backBtn = $('#wizard-back');
-  const status = $('#form-status');
-  const progressFill = $('#progress-fill');
-  const progressText = $('#progress-text');
-  const moveType = () => $('input[name="move_type"]:checked', form)?.value || '';
-  let currentStep = 1;
-  let lastFocus = null;
-  const utm = new URLSearchParams(location.search);
-  $('#lead-source').value = utm.get('utm_source') || utm.get('source') || 'website';
-  $('#lead-campaign').value = utm.get('utm_campaign') || 'organic';
-  // No fixed rates or guaranteed crew sizes are calculated: these are intake categories.
-  function resolveStyle() {
-    if (moveType() === 'Office / Commercial') {
-      return { style: 'Office / Commercial', consultation: 'On-site estimate only', reason: 'We will contact you to arrange an in-person walkthrough. No remote-only office estimates.' };
+  const field = name => form.elements.namedItem(name);
+  const value = name => field(name).value.trim();
+  const panel = $('.steps');
+  const next = $('#next');
+  const back = $('#back');
+  const status = $('#status');
+  const menu = $('#menu');
+  const office = () => value('move_type') === 'Office / Commercial';
+  const items = () => office() ? [] : $$('.chips input:checked').map(node => node.value);
+  const date = field('move_date');
+  const visit = field('office_visit_date');
+  const flexible = field('flexible_date');
+  const query = new URLSearchParams(location.search);
+  const preview = location.protocol === 'file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+    || /^deploy-preview-\d+--.+\.netlify\.app$/.test(location.hostname);
+  field('source').value = (query.get('utm_source') || query.get('source') || 'website').slice(0,120);
+  field('campaign').value = (query.get('utm_campaign') || 'organic').slice(0,120);
+  $('#year').textContent = new Date().getFullYear();
+  let step = 1;
+  let sending = false;
+  let opener;
+
+  $$('[data-contact="phone"]').forEach(a => {
+    a.hidden = !config.phoneE164;
+    a.href = 'tel:' + config.phoneE164;
+    $('span',a).textContent = config.phoneDisplay;
+    a.setAttribute('aria-label','Call ' + config.phoneDisplay);
+  });
+  $$('[data-contact="email"]').forEach(a => {
+    a.hidden = !config.email;
+    a.href = 'mailto:' + config.email;
+    a.textContent = config.email;
+  });
+
+  function toggleMenu(open) {
+    $('#navigation').classList.toggle('open',open);
+    menu.setAttribute('aria-expanded',String(open));
+    menu.setAttribute('aria-label',open ? 'Close navigation' : 'Open navigation');
+  }
+  menu.addEventListener('click', () => toggleMenu(menu.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('click', e => { if (!menu.contains(e.target)) toggleMenu(false); });
+  document.addEventListener('focusin', e => { if (!e.target.closest('.nav')) toggleMenu(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      toggleMenu(false);
+      menu.focus();
     }
-    const p = $('input[name="priority"]:checked', form)?.value || '';
-    const special = $('[name="special_items"]', form)?.value || '';
-    let style = p === 'Budget / streamlined' ? 'Essential' : p === 'Premium / specialty' ? 'White Glove' : 'Protected';
-    if (/Artwork|Piano|Several special/i.test(special)) style = 'White Glove';
-    return {
-      style,
-      consultation: 'Review and confirm consultation',
-      reason: style === 'Essential' ? 'A streamlined starting point. We will review the details before any quote.' :
-        style === 'White Glove' ? 'A specialty-care starting point. Scope, provider and handling requirements need review.' :
-        'A care-focused starting point. Protection options and scope will be reviewed.'
-    };
+  });
+
+  function today() {
+    // The service area uses Pacific calendar days, even for customers moving from out of state.
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'
+    }).formatToParts(new Date());
+    return ['year','month','day'].map(k => parts.find(p => p.type === k).value).join('-');
   }
-  function updateFlow() {
-    const isOffice = moveType() === 'Office / Commercial';
-    $$('[data-only]', form).forEach(group => {
-      const enabled = group.dataset.only === (isOffice ? 'office' : 'residential');
-      group.hidden = !enabled;
-      $$('input,select,textarea', group).forEach(field => { field.disabled = !enabled; });
+
+  function syncDates() {
+    date.min = visit.min = today();
+    date.disabled = flexible.checked;
+    date.required = !flexible.checked;
+    visit.max = !date.disabled ? date.value : '';
+  }
+
+  function switchType() {
+    const type = office() ? 'office' : 'home';
+    $$('[data-for]', form).forEach(group => {
+      group.hidden = group.dataset.for !== type;
+      $$('input,select,textarea', group).forEach(control => control.disabled = group.hidden);
     });
-    $('#step3-title').textContent = isOffice ? 'Let’s arrange a visit.' : 'What matters most?';
-    $('#step3-intro').textContent = isOffice ? 'All office relocations start with an on-site estimate.' : 'Choose your priority, then add any special details.';
-    const result = resolveStyle();
-    $('#result-style').textContent = isOffice ? 'On-site office estimate' : result.style + ' move';
-    $('#result-copy').textContent = result.reason;
-    $('#final-intro').textContent = isOffice ? 'Share your information so we can follow up about an on-site walkthrough request.' : 'Share your information so we can review the moving details.';
-    $('#recommended-style').value = result.style;
-    $('#consultation-type').value = result.consultation;
+    syncDates();
+    next.textContent = office() ? 'Plan my walkthrough' : 'See my plan';
   }
-  function showStep(n) {
-    currentStep = Math.min(4, Math.max(1, n));
-    stepEls.forEach(step => { step.classList.toggle('active', Number(step.dataset.step) === currentStep); });
-    updateFlow();
-    progressFill.style.width = (currentStep * 25) + '%';
-    progressText.textContent = `Step ${currentStep} of 4`;
-    backBtn.hidden = currentStep === 1;
-    nextBtn.hidden = currentStep === 4;
-    submitBtn.hidden = currentStep !== 4;
+
+  function plan() {
+    return engine.recommend({
+      office: office(), priority: value('priority'), items: items(),
+      access: value(office() ? 'office_access' : 'home_access'),
+      size: value(office() ? 'office_size' : 'home_size'), timing: value('office_moving_window')
+    });
+  }
+
+  function populatePlan() {
+    const result = plan();
+    field('recommended_style').value = result.style;
+    field('consultation_type').value = result.consultation;
+    field('special_items').value = items().join(', ') || 'None selected';
+    field('special_items').disabled = office();
+    $('#reason').textContent = result.reason;
+    $('#tasks').replaceChildren(...result.tasks.map(item => {
+      const li = document.createElement('li');
+      li.textContent = item;
+      return li;
+    }));
+    return result;
+  }
+
+  function saveList() {
+    const result = plan();
+    const text = ['MoveMatch SF', result.title, value(office() ? 'office_size' : 'home_size'),
+      '', result.reason, '', ...result.tasks.map(task => '[ ] ' + task),
+      '', 'Planning checklist only. Confirm scope and pricing with your provider.',
+      config.siteUrl, config.phoneDisplay, config.email].join('\n');
+    const url = URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'MoveMatch-SF-' + result.style.split(' ')[0] + '-checklist.txt';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url),60000);
+  }
+
+  function summary(result) {
+    const formatted = val => new Date(val + 'T12:00:00').toLocaleDateString('en-US',
+      {month:'short',day:'numeric',year:'numeric'});
+    const route = value('pickup_zip') + ' to ' + value('destination_zip');
+    const when = flexible.checked ? 'Flexible date' : formatted(date.value);
+    $('#summary-type').textContent = office() ? 'Office · ' + value('office_size') : result.style + ' · ' + value('home_size');
+    const lines = [route + ' · ' + when];
+    if (office()) lines.push('On-site visit requested for ' + formatted(visit.value), value('office_site_address'));
+    else if (items().length) lines.push(items().join(', '));
+    $('#summary-route').textContent = lines.join('\n');
+  }
+
+  function clearErrors() {
     status.textContent = '';
-    wizard.scrollTop = 0;
-    const heading = $('.wizard-step.active h2', form);
-    if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
+    $('#fallback').hidden = true;
+    $$('[aria-invalid]',form).forEach(el => {
+      el.removeAttribute('aria-invalid');
+      el.removeAttribute('aria-describedby');
+    });
   }
-  function hasPlausiblePhone(value) {
-    const number = value.trim().replace(/\s*(?:ext\.?|x|#)\s*\d{1,6}$/i, '');
-    if (!/^\+?[\d\s().-]+$/.test(number)) return false;
-    const digits = number.replace(/\D/g, '');
-    if (number.startsWith('+')) return /^[1-9]\d{6,14}$/.test(digits);
-    if (digits.startsWith('00')) return /^[1-9]\d{6,14}$/.test(digits.slice(2));
-    return digits.length >= 10 && digits.length <= 15;
+
+  function show(n) {
+    step = n;
+    clearErrors();
+    $$('[data-step]').forEach(part => part.hidden = Number(part.dataset.step) !== n);
+    switchType();
+    const title = $('#wizard-title');
+    if (n === 1) title.textContent = 'What’s moving?';
+    if (n === 2) {
+      title.textContent = populatePlan().title;
+      next.textContent = 'Contact details';
+    }
+    if (n === 3) {
+      title.textContent = 'Review your request';
+      $('#preview-notice').hidden = !preview;
+      summary(populatePlan());
+      next.textContent = office() ? 'Request a visit' : 'Send request';
+    }
+    $('#track').style.setProperty('--pct', (n / 3 * 100) + '%');
+    $('#progress-text').textContent = 'Step ' + n + ' of 3';
+    back.hidden = n === 1;
+    panel.scrollTop = 0;
+    title.focus({preventScroll:true});
   }
-  function validateStep(number) {
-    const step = stepEls[number - 1];
-    const requiredInputs = $$('input[required],select[required],textarea[required]', step).filter(el => !el.disabled);
-    const checkedNames = new Set();
-    for (const field of requiredInputs) {
-      if (field.type === 'radio') {
-        if (checkedNames.has(field.name)) continue;
-        checkedNames.add(field.name);
-        if (!$(`input[name="${field.name}"]:checked`, form)) {
-          status.textContent = 'Please choose an option to continue.';
-          field.focus(); return false;
-        }
-      } else if (field.type === 'checkbox') {
-        if (!field.checked) { status.textContent = 'Please confirm the checkbox to continue.'; field.focus(); return false; }
-      } else if (field.name === 'customer_phone' && !hasPlausiblePhone(field.value)) {
-        status.textContent = 'Enter a valid phone number, such as (415) 555-0100 or +1 415 555 0100.';
-        field.focus(); return false;
-      } else if (!field.validity.valid || !field.value.trim()) {
-        status.textContent = 'Please check the highlighted field.';
-        field.reportValidity(); field.focus(); return false;
+
+  function open(button) {
+    opener = button;
+    const type = button.dataset.start;
+    const choice = button.dataset.plan;
+    if (type !== 'resume') {
+      const isOffice = type === 'office';
+      if (isOffice !== office()) field('consent_to_contact').checked = false;
+      if (isOffice !== office() || choice) step = 1;
+      field('move_type').value = isOffice ? 'Office / Commercial' : 'Residential';
+      if (choice) {
+        field('priority').value = {
+          Essential:'Budget / streamlined', Protected:'Extra care', 'White Glove':'Premium / specialty'
+        }[choice];
       }
     }
-    status.textContent = '';
+    modal.showModal();
+    show(step);
+  }
+
+  function invalid(control) {
+    const val = control.value.trim();
+    if (control.name === 'priority' && !value('priority')) return 'Choose the priority that fits your move.';
+    if (control.type === 'checkbox' && control.required && !control.checked) return 'Please confirm we can contact you about this request.';
+    if (control.required && !val) {
+      if (control.type === 'date') return control === visit ? 'Choose a preferred visit date.' : 'Choose a moving date or mark it as flexible.';
+      if (control.tagName === 'SELECT') return office() ? 'Choose your office size.' : 'Choose your home size.';
+      return 'Please enter ' + control.closest('label').firstChild.textContent.toLowerCase().trim() + '.';
+    }
+    if (control.type === 'date' && val < control.min) return 'Please choose today or a future date.';
+    if (control === visit && visit.max && val > visit.max) return 'The visit must be on or before the move date.';
+    if (control.name.endsWith('_zip') && !/^\d{5}$/.test(val)) return 'Enter a five-digit ZIP code.';
+    if (control.name === 'customer_phone' && !engine.hasPlausiblePhone(val)) return 'Enter a valid phone number, including the area or country code.';
+    if (control.type === 'email' && !control.validity.valid) return 'Enter a valid email address.';
+    if (!control.validity.valid) return 'Please check this field.';
+  }
+
+  function validate(n) {
+    const section = $('[data-step="' + n + '"]');
+    for (const input of $$('input,select,textarea',section)) {
+      if (input.disabled) continue;
+      const issue = invalid(input);
+      if (!issue) continue;
+      if (step !== n) show(n);
+      status.textContent = issue;
+      input.setAttribute('aria-invalid','true');
+      input.setAttribute('aria-describedby','status');
+      input.focus({preventScroll:true});
+      input.scrollIntoView({block:'center',behavior:'instant'});
+      return false;
+    }
     return true;
   }
-  const dateLocal = () => {
-    // Local date rather than UTC to avoid disabling today for Pacific Time users.
-    const d = new Date();
-    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
-  };
-  $$('input[type="date"]', form).forEach(el => { el.min = dateLocal(); });
-  function openPlanner(type = 'residential', plan = '') {
-    lastFocus = document.activeElement;
-    modal.hidden = false;
-    document.body.classList.add('modal-open');
-    const radio = $(`input[name="move_type"][value="${type === 'office' ? 'Office / Commercial' : 'Residential'}"]`, form);
-    radio.checked = true;
-    if (plan) {
-      const mapping = { Essential: 'Budget / streamlined', Protected: 'Extra care', 'White Glove': 'Premium / specialty' };
-      const v = mapping[plan];
-      const priority = $$('input[name="priority"]', form).find(x => x.value === v);
-      if (priority) priority.checked = true;
-    }
-    showStep(type === 'office' || plan ? 2 : 1);
+
+  function setBusy(flag) {
+    sending = flag;
+    next.disabled = back.disabled = $('#close').disabled = flag;
+    panel.inert = flag;
+    next.textContent = flag ? 'Sending…' : (office() ? 'Request a visit' : 'Send request');
   }
-  function closePlanner() {
-    modal.hidden = true;
-    document.body.classList.remove('modal-open');
-    if (lastFocus?.focus) lastFocus.focus();
-  }
-  $$('[data-start]').forEach(el => el.addEventListener('click', () => openPlanner(el.dataset.start)));
-  $$('[data-plan]').forEach(el => el.addEventListener('click', () => openPlanner('residential', el.dataset.plan)));
-  $('#close-modal').addEventListener('click', closePlanner);
-  modal.addEventListener('click', e => { if (e.target === modal) closePlanner(); });
-  document.addEventListener('keydown', e => {
-    if (modal.hidden) return;
-    if (e.key === 'Escape') { closePlanner(); return; }
-    if (e.key !== 'Tab') return;
-    const focusables = $$('button:not([disabled]):not([hidden]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),a[href]', wizard)
-      .filter(el => el.getClientRects().length > 0);
-    if (!focusables.length) return;
-    const first = focusables[0], last = focusables.at(-1);
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  });
-  $$('input[name="move_type"]', form).forEach(el => el.addEventListener('change', updateFlow));
-  $$('input[name="priority"],select[name="special_items"]', form).forEach(el => el.addEventListener('change', updateFlow));
-  backBtn.addEventListener('click', () => showStep(currentStep - 1));
-  nextBtn.addEventListener('click', () => { if (validateStep(currentStep)) showStep(currentStep + 1); });
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    updateFlow();
-    for (let n = 1; n <= 4; n++) {
-      if (!validateStep(n)) { showStep(n); validateStep(n); return; }
-    }
-    // Static local previews cannot collect real leads: only a deployed Netlify site can.
-    if (location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname)) {
-      status.textContent = 'Preview only. Publish on Netlify before testing a real inquiry.';
+
+  async function send() {
+    if (preview) {
+      status.textContent = 'Preview only. No information was sent.';
       return;
     }
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Sending…';
-    status.textContent = '';
+    populatePlan();
+    const body = engine.encodeRequest(new FormData(form));
+    setBusy(true);
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(),18000);
     try {
-      // Preserve v0.3 Netlify/Zapier field names. The existing SMS automation
-      // reads `customer-name`, `phone` and `move-type` from form submissions.
-      // These are compatibility aliases; the v4 fields remain authoritative.
-      form.querySelector('#legacy-customer-name').value = form.elements.namedItem('customer_name').value.trim();
-      form.querySelector('#legacy-phone').value = form.elements.namedItem('customer_phone').value.trim();
-      const isOffice = form.elements.namedItem('move_type').value === 'Office / Commercial';
-      form.querySelector('#legacy-move-type').value = isOffice
-        ? 'Office / Commercial Space'
-        : form.elements.namedItem('home_size').value;
-      const data = new FormData(form);
       const response = await fetch('/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams(data).toString()
+        method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body, signal:abort.signal
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) throw new Error('Submission failed');
+      form.reset();
+      modal.close();
+      step = 1;
       location.assign('/success.html');
-    } catch (err) {
-      status.textContent = 'Request not sent. Please retry or contact us using the links in the footer.';
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Send request ↗';
+    } catch {
+      status.textContent = 'We couldn’t confirm delivery. Your details are still here. Try again or contact us directly.';
+      $('#fallback').hidden = false;
+    } finally {
+      clearTimeout(timer);
+      setBusy(false);
     }
+  }
+
+  $$('[data-start],[data-plan]').forEach(button => button.addEventListener('click', () => open(button)));
+  $('#close').addEventListener('click', () => modal.close());
+  modal.addEventListener('cancel', e => { if (sending) e.preventDefault(); });
+  modal.addEventListener('close', () => opener?.focus({preventScroll:true}));
+  $('#download').addEventListener('click', saveList);
+  back.addEventListener('click', () => show(step - 1));
+  $$('[data-edit]').forEach(button => button.addEventListener('click', () => show(Number(button.dataset.edit))));
+  form.addEventListener('input', clearErrors);
+  form.addEventListener('change', e => {
+    const control = e.target;
+    if (control.name === 'move_type') {
+      field('consent_to_contact').checked = false;
+      switchType();
+    }
+    if (control === date || control === flexible) syncDates();
+    if (control.name === 'home_access') populatePlan();
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (sending) return;
+    clearErrors();
+    syncDates();
+    for (let n = 1; n <= step; n++) if (!validate(n)) return;
+    if (step < 3) show(step + 1);
+    else await send();
   });
 })();
