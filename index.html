@@ -15,10 +15,10 @@
   <meta property="og:image:alt" content="A MoveMatch SF truck on a San Francisco hill overlooking the Golden Gate Bridge.">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=5">
   <link rel="preload" href="/assets/dm-700.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="/assets/styles.css?v=5">
+  <link rel="stylesheet" href="/assets/styles.css?v=5.1">
   <script defer src="/js/config.js"></script>
   <script defer src="/js/recommendation-engine.js?v=5"></script>
-  <script defer src="/js/app.js?v=5"></script>
+  <script defer src="/js/app.js?v=5.1"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -243,6 +243,24 @@
       </div>
     </div>
   </form>
+</dialog>
+<dialog id="calendar" aria-labelledby="calendar-label">
+  <div class="calendar-inner">
+    <div id="calendar-label"></div>
+    <div class="calendar-month">
+      <button type="button" aria-label="Previous month" data-shift="-1">‹</button>
+      <strong aria-live="polite" id="calendar-month"></strong>
+      <button type="button" aria-label="Next month" data-shift="1">›</button>
+    </div>
+    <div class="calendar-week" aria-hidden="true">
+      <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+    </div>
+    <div class="calendar-days"></div>
+    <div class="calendar-actions">
+      <button type="button" id="calendar-clear">Clear</button>
+      <button type="button" id="calendar-cancel">Cancel</button>
+    </div>
+  </div>
 </dialog>
 </body>
 </html>

@@ -315,3 +315,40 @@ legend span{color:var(--muted);font-weight:400}
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important}
 }
+
+/* The mobile date picker sits above the planner, including in landscape. */
+.field .date-trigger{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;min-height:48px;padding:10px 12px;border:1px solid #a9bcb1;
+  border-radius:10px;background:white;color:var(--ink);font-size:1rem;font-weight:400;
+}
+.date-trigger::after{
+  content:"";width:20px;height:20px;flex:none;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%2307382f' stroke-width='1.8' fill='none' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M7 3v4m10-4v4M3 10h18'/%3E%3C/svg%3E");
+}
+.field .date-trigger:disabled{background:#f2f4f2;color:#52645d;cursor:default}
+#calendar{
+  margin:auto;width:min(366px,96vw);height:fit-content;max-height:95vh;max-height:95dvh;
+  overflow:auto;overscroll-behavior:contain;border-radius:22px;box-shadow:0 12px 56px #03272033;
+}
+#calendar::backdrop{background:#0219146b;backdrop-filter:none}
+.calendar-inner{padding:18px clamp(8px,3vw,16px) 8px}
+#calendar-label{text-align:center;font-size:.9rem;color:var(--muted)}
+.calendar-month,.calendar-actions{display:flex;align-items:center;justify-content:space-between}
+.calendar-month{font-size:1.22rem;margin:5px 0 10px}
+#calendar button{border-radius:12px;min-height:44px;line-height:1.1}
+.calendar-month button{width:44px;background:var(--mist);font-size:1.85rem}
+.calendar-week,.calendar-days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.calendar-week{font-size:.84rem;color:var(--muted);margin-bottom:5px}
+#calendar button:disabled{color:#aab5af;cursor:default}
+.calendar-days button[aria-current="date"]{box-shadow:inset 0 0 0 2px var(--green)}
+.calendar-days button[aria-pressed="true"]{background:var(--ink);color:white}
+#calendar button:focus-visible{outline-offset:-3px;outline-color:#82bd40}
+.calendar-actions{margin-top:10px;padding-top:5px;border-top:1px solid var(--line)}
+.calendar-actions button{padding:0 10px}
+@media(max-height:470px){
+  .calendar-inner{padding-block:6px}
+  #calendar button{min-height:34px}
+  .calendar-month,.calendar-actions{margin:0;padding:0}
+}
+@media(max-width:490px){.fields>.date-container{grid-column:1/-1}}

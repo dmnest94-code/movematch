@@ -63,11 +63,123 @@
     return ['year','month','day'].map(k => parts.find(p => p.type === k).value).join('-');
   }
 
+  // Keep the original date controls for Netlify, constraints and desktop input.
+  // Mobile users choose a day directly without opening the system picker.
+  function installCalendar() {
+    const picker = $('#calendar');
+    const days = $('.calendar-days',picker);
+    const prev = $('[data-shift="-1"]',picker);
+    const nextMonth = $('[data-shift="1"]',picker);
+    const triggers = new Map();
+    const monthName = new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric'});
+    const dayName = new Intl.DateTimeFormat('en-US',{dateStyle:'full'});
+    const pad = n => String(n).padStart(2,'0');
+    let current, month;
+
+    function refresh() {
+      for (const [input,button] of triggers) {
+        button.disabled = input.disabled;
+        button.textContent = input.disabled ? 'Flexible' : input.value
+          ? new Date(input.value + 'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+          : 'Select date';
+        button.setAttribute('aria-label',button.dataset.title + ', ' + button.textContent);
+      }
+    }
+
+    function paint() {
+      const year = month.getFullYear();
+      const m = month.getMonth();
+      const prefix = year + '-' + pad(m + 1);
+      const count = new Date(year,m + 1,0).getDate();
+      $('#calendar-month').textContent = monthName.format(month);
+      prev.disabled = prefix <= current.min.slice(0,7);
+      nextMonth.disabled = !!current.max && prefix >= current.max.slice(0,7);
+      days.replaceChildren();
+      for (let n = 1; n <= count; n++) {
+        const iso = prefix + '-' + pad(n);
+        const day = document.createElement('button');
+        day.type = 'button';
+        day.textContent = n;
+        day.dataset.date = iso;
+        day.setAttribute('aria-label',dayName.format(new Date(year,m,n)));
+        day.setAttribute('aria-pressed',String(iso === current.value));
+        if (iso === current.min) day.setAttribute('aria-current','date');
+        if (n === 1) day.style.gridColumnStart = month.getDay() + 1;
+        day.disabled = iso < current.min || (!!current.max && iso > current.max);
+        days.append(day);
+      }
+    }
+
+    function choose(iso) {
+      current.value = iso;
+      current.dispatchEvent(new Event('input',{bubbles:true}));
+      current.dispatchEvent(new Event('change',{bubbles:true}));
+      refresh();
+      picker.close();
+    }
+
+    for (const input of [date,visit]) {
+      const label = input.parentElement;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.id = input.name + '-trigger';
+      button.className = 'date-trigger';
+      button.dataset.title = label.textContent.trim();
+      button.setAttribute('aria-haspopup','dialog');
+      button.setAttribute('aria-controls','calendar');
+      label.htmlFor = button.id;
+      // Move the original control out of the label to prevent native activation.
+      const container = document.createElement('div');
+      if (label.dataset.for) {
+        container.dataset.for = label.dataset.for;
+        delete label.dataset.for;
+      }
+      container.className = 'date-container';
+      label.before(container);
+      input.hidden = true;
+      container.append(label,input);
+      label.append(button);
+      triggers.set(input,button);
+      button.addEventListener('click', () => {
+        syncDates();
+        current = input;
+        $('#calendar-label').textContent = button.dataset.title;
+        let start = current.value || current.min;
+        if (current.max && start > current.max) start = current.max;
+        if (start < current.min) start = current.min;
+        month = new Date(start.slice(0,7) + '-01T12:00:00');
+        paint();
+        picker.showModal();
+        const initial = $('button[aria-pressed="true"]:enabled',days) || $('button:enabled',days);
+        initial?.focus({preventScroll:true});
+      });
+    }
+    days.addEventListener('click',e => {
+      const day = e.target.closest('button[data-date]');
+      if (day && !day.disabled) choose(day.dataset.date);
+    });
+    for (const button of [prev,nextMonth]) {
+      button.addEventListener('click',() => {
+        month.setMonth(month.getMonth() + Number(button.dataset.shift));
+        paint();
+      });
+    }
+    $('#calendar-clear').addEventListener('click',() => choose(''));
+    $('#calendar-cancel').addEventListener('click',() => picker.close());
+    picker.addEventListener('click',e => { if (e.target === picker) picker.close(); });
+    picker.addEventListener('close',() => triggers.get(current)?.focus({preventScroll:true}));
+    return {refresh, target: input => triggers.get(input) || input};
+  }
+
+  const calendar = (navigator.maxTouchPoints > 0 || matchMedia('(max-width: 760px)').matches)
+    ? installCalendar() : null;
+
   function syncDates() {
     date.min = visit.min = today();
     date.disabled = flexible.checked;
     date.required = !flexible.checked;
-    visit.max = !date.disabled ? date.value : '';
+    visit.max = !date.disabled && date.value >= date.min ? date.value : '';
+    calendar?.refresh();
   }
 
   function switchType() {
@@ -208,10 +320,11 @@
       if (!issue) continue;
       if (step !== n) show(n);
       status.textContent = issue;
-      input.setAttribute('aria-invalid','true');
-      input.setAttribute('aria-describedby','status');
-      input.focus({preventScroll:true});
-      input.scrollIntoView({block:'center',behavior:'instant'});
+      const target = calendar?.target(input) || input;
+      target.setAttribute('aria-invalid','true');
+      target.setAttribute('aria-describedby','status');
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'center',behavior:'instant'});
       return false;
     }
     return true;
