@@ -1,112 +1,248 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#17231e">
-<meta name="description" content="MoveMatch SF helps you plan your Bay Area move. Explore Essential, Protected, and White Glove moving styles, or request an on-site estimate for office moves.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="MoveMatch SF — Find your kind of move">
-<meta property="og:description" content="A clearer way to plan a Bay Area move. Residential moving styles and on-site office estimates.">
-<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<title>MoveMatch SF — Find your kind of move</title>
-<link rel="stylesheet" href="/assets/styles.css?v=4.2">
-<script defer src="/js/config.js"></script>
-<script defer src="/js/app.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fbfaf5">
+  <title>MoveMatch SF | Bay Area home & office moving plans</title>
+  <meta name="description" content="Find a moving plan for your Bay Area home and save a personal checklist, or request an on-site estimate for an office move.">
+  <link rel="canonical" href="https://movematchsf.com/">
+  <meta property="og:title" content="MoveMatch SF | Bay Area home & office moving plans">
+  <meta property="og:description" content="Find a moving plan for your Bay Area home and save a personal checklist, or request an on-site estimate for an office move.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://movematchsf.com/">
+  <meta property="og:image" content="https://movematchsf.com/assets/bay-area.webp">
+  <meta property="og:image:alt" content="A MoveMatch SF truck on a San Francisco hill overlooking the Golden Gate Bridge.">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=5">
+  <link rel="preload" href="/assets/dm-700.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="/assets/styles.css?v=5">
+  <script defer src="/js/config.js"></script>
+  <script defer src="/js/recommendation-engine.js?v=5"></script>
+  <script defer src="/js/app.js?v=5"></script>
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header" id="top">
-  <div class="container nav-wrap">
-    <a class="brand" href="#top" aria-label="MoveMatch SF home"><span class="brand-symbol" aria-hidden="true"><i></i><i></i></span> MoveMatch<span class="brand-sf">SF</span></a>
-    <nav class="desktop-nav" aria-label="Primary navigation">
-      <a href="#residential">Residential</a><a href="#office">Office moves</a><a href="#how">How it works</a><a href="#about">About</a>
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="MoveMatch SF home"><img src="/assets/favicon.svg?v=5" alt="" width="42" height="42">MoveMatch <span>SF</span></a>
+    <nav id="navigation" aria-label="Main">
+      <a href="#residential">Moving plans</a>
+      <a href="#office">Office moves</a>
+      <a href="#how">How it works</a>
+      <a href="#about">About</a>
+      <a href="#faq">FAQ</a>
     </nav>
-    <button class="btn btn-dark btn-small" type="button" data-start="residential">Build my move <span aria-hidden="true">↗</span></button>
+    <a class="call" data-contact="phone" href="tel:+16506193715"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 3H4.3a1.8 1.8 0 0 0-1.8 2C3.3 14 10 20.7 19 21.5a1.8 1.8 0 0 0 2-1.8v-3a1.8 1.8 0 0 0-1.5-1.8l-3.7-.9a1.8 1.8 0 0 0-1.7.6l-1.4 1.5a15.6 15.6 0 0 1-4.8-4.8l1.5-1.4a1.8 1.8 0 0 0 .6-1.7l-1-3.8A1.8 1.8 0 0 0 7.2 3z"/></svg><span>(650) 619-3715</span></a>
+    <button type="button" class="btn small" data-start="resume">Plan my move</button>
+    <button type="button" id="menu" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
   </div>
 </header>
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
-    <div class="container hero-grid">
-      <div class="hero-content">
-        <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> SAN FRANCISCO · BAY AREA MOVING</div>
-        <h1 id="hero-title">The right move.<br><em>Without the guesswork.</em></h1>
-        <p class="hero-lead">Moving isn't one-size-fits-all. Tell us what matters, get a practical starting plan, and take the next step with more confidence.</p>
-        <div class="hero-ctas"><button class="btn btn-accent" data-start="residential" type="button">Find my move style <span aria-hidden="true">↗</span></button><button class="text-link" type="button" data-start="office">Planning an office move? <span aria-hidden="true">↗</span></button></div>
-        <div class="hero-small"><span class="check-circle" aria-hidden="true">✓</span> Residential & office relocations <span class="divider-dot">·</span> No instant-price promises</div>
-      </div>
-      <div class="hero-visual" aria-label="Illustration of a personalized moving plan">
-        <div class="orb orb-a"></div><div class="orb orb-b"></div>
-        <div class="preview-stack">
-          <div class="preview-topline"><span class="preview-mark">MM<span>•</span>SF</span><span class="preview-detail">YOUR MOVING PROFILE <span>↗</span></span></div>
-          <div class="preview-heading"><span>Made for your move.</span><span class="preview-spark" aria-hidden="true">✳</span></div>
-          <div class="preview-feature"><span class="mini-label">SUGGESTED STYLE</span><span class="preview-name">Protected<span class="preview-arrow">↗</span></span><span class="preview-feature-desc">Practical planning. Extra attention to your furniture and fragile items.</span></div>
-          <div class="preview-stats"><div><span class="mini-label">PRIORITY</span><strong>Peace of mind</strong></div><div><span class="mini-label">NEXT STEP</span><strong>Review details</strong></div></div>
-          <div class="preview-foot"><div class="tiny-circles"><span></span><span></span><span></span></div><span>Built around you, not a fixed package.</span></div>
+    <picture>
+      <source media="(max-width: 650px)" srcset="/assets/bay-area-small.webp">
+      <img src="/assets/bay-area.webp" alt="Illustration of a moving truck on a San Francisco hill with the Golden Gate Bridge behind it." width="1536" height="1024" fetchpriority="high">
+    </picture>
+    <div class="wrap">
+      <div class="intro">
+        <p class="eyebrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>San Francisco Bay Area</p>
+        <h1 id="hero-title">Your move,<br><span>matched.<svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 386 29"><path fill="currentColor" d="M4 19Q155 -9 372 6L369 9L385 13Q234 7 94 20Q165 14 236 15Q110 18 9 29L14 25L0 26Z"/></svg></span></h1>
+        <p class="lead">Find the right level of help for your home move or request an on-site estimate for your office.</p>
+        <div class="actions">
+          <button class="btn lime" type="button" data-start="home"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9"/></svg>Moving home</button>
+          <button class="btn outline" type="button" data-start="office"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V3h10v18m0-13h5v13M8.5 7h.1m3 0h.1m-3.2 4h.1m3 0h.1M9 21v-5h2v5"/></svg>Moving office</button>
         </div>
-        <div class="floating-note"><span class="icon-check" aria-hidden="true">✓</span> More clarity, less moving stress</div>
+        <p class="hint"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m7.8 12 2.9 3 5.6-6"/></svg>See your plan before sharing your info.</p>
+      </div>
+    </div>
+    <noscript>To use the planner, enable JavaScript or call <a href="tel:+16506193715">(650) 619-3715</a>.</noscript>
+  </section>
+  <section class="wrap section plans" id="residential" aria-labelledby="res-title">
+    <p class="eyebrow">Residential moves</p>
+    <h2 id="res-title">How much help do you need?</h2>
+    <div class="cards">
+      <article>
+        <div aria-hidden="true" class="spot spot-0"></div>
+        <h3>Essential</h3>
+        <p>You’ve packed your boxes and just need help getting everything to the new place.</p>
+        <ul><li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Box counts and bulky furniture</li><li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Stairs and truck access</li></ul>
+        <button class="btn outline" type="button" data-plan="Essential">Choose Essential</button>
+      </article>
+      <article>
+        <div aria-hidden="true" class="spot spot-1"></div>
+        <h3>Protected</h3>
+        <p>Your furniture, mirrors or electronics need extra attention during the move.</p>
+        <ul><li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Padding and wrapping options</li><li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Fragile pieces and tight corners</li></ul>
+        <button class="btn outline" type="button" data-plan="Protected">Choose Protected</button>
+      </article>
+      <article>
+        <div aria-hidden="true" class="spot spot-2"></div>
+        <h3>White Glove</h3>
+        <p>You have artwork, antiques or a piano, or you’d like help packing the whole home.</p>
+        <ul><li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Specialty packing and handling</li><li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Item dimensions and placement</li></ul>
+        <button class="btn outline" type="button" data-plan="White Glove">Choose White Glove</button>
+      </article>
+    </div>
+    <p class="caption">Each plan is a starting point. Your moving provider will confirm services, availability and pricing in writing.</p>
+  </section>
+  <section class="commercial" id="office" aria-labelledby="office-title">
+    <div class="wrap business">
+      <div>
+        <p class="eyebrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V3h10v18m0-13h5v13M8.5 7h.1m3 0h.1m-3.2 4h.1m3 0h.1M9 21v-5h2v5"/></svg>Office moves</p>
+        <h2 id="office-title">Plan your office move<br>from start to finish.</h2>
+        <p>From the last desk out to the first workstation back up, timing matters. We start with an on-site walkthrough to plan around your team’s schedule.</p>
+        <button class="btn lime" type="button" data-start="office">Request an on-site estimate</button>
+      </div>
+      <div class="visit">
+        <h3>What we’ll review on site</h3>
+        <dl>
+          <dt>Workstations &amp; equipment</dt><dd>Desks, monitors and anything that needs special handling.</dd>
+          <dt>Building access</dt><dd>Loading docks, freight elevators and building rules.</dd>
+          <dt>Downtime</dt><dd>Which teams need to be up and running first.</dd>
+        </dl>
       </div>
     </div>
   </section>
-  <section class="ticker" aria-label="Service focus"><div class="container ticker-inner"><span>SMARTER PLANNING</span><span class="ticker-star">✳</span><span>LOCAL EXPERIENCE</span><span class="ticker-star">✳</span><span>BETTER QUESTIONS</span><span class="ticker-star">✳</span><span>PERSONALIZED NEXT STEPS</span></div></section>
-  <section id="residential" class="section residential-section" aria-labelledby="res-title">
-    <div class="container">
-      <div class="section-head"><div><div class="eyebrow muted">01 / RESIDENTIAL MOVES</div><h2 id="res-title">Three ways to move.<br><em>One way to choose.</em></h2></div><p>Every move deserves thoughtful handling. Pick the level of service that best matches your priorities; the actual scope is confirmed after review.</p></div>
-      <div class="plan-grid">
-        <article class="plan-card"><div class="plan-top"><span class="plan-index">01 / ESSENTIAL</span><span class="plan-symbol">↗</span></div><div class="plan-icon"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><path d="M6 29V14h19v15H6Zm19-10h7l6 8v2H25V19ZM13 34a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm20 0a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></div><h3>Essential</h3><p class="plan-kicker">Smart & straightforward.</p><p>A practical move focused on the essentials and mindful of your budget.</p><ul><li>Core moving needs</li><li>Simple, efficient scope</li><li>Extras only when needed</li></ul><button type="button" class="plan-link" data-plan="Essential">Explore Essential <span>↗</span></button></article>
-        <article class="plan-card is-featured"><div class="plan-top"><span class="plan-index">02 / PROTECTED</span><span class="plan-chip">POPULAR STARTING POINT</span></div><div class="plan-icon"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><path d="m22 5 15 6v10c0 9-5.2 14.2-15 18-9.8-3.8-15-9-15-18V11l15-6Z" stroke="currentColor" stroke-width="2.5"/><path d="m15 22 5 5 10-11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Protected</h3><p class="plan-kicker">Extra attention. Less worry.</p><p>For furniture, delicate items, and the details that matter more to you.</p><ul><li>Extra furniture protection options</li><li>Fragile-item planning</li><li>Thoughtful handling priorities</li></ul><button type="button" class="plan-link" data-plan="Protected">Explore Protected <span>↗</span></button></article>
-        <article class="plan-card"><div class="plan-top"><span class="plan-index">03 / WHITE GLOVE</span><span class="plan-symbol">↗</span></div><div class="plan-icon"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><path d="m22 4 5 13 13 5-13 5-5 13-5-13-13-5 13-5 5-13Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></div><h3>White Glove</h3><p class="plan-kicker">For the things you treasure.</p><p>Premium-level planning for high-value, sensitive, or complex items.</p><ul><li>Specialty packing discussion</li><li>High-value item considerations</li><li>Detailed, careful move planning</li></ul><button type="button" class="plan-link" data-plan="White Glove">Explore White Glove <span>↗</span></button></article>
-      </div>
-      <p class="disclaimer-inline">Move styles are planning categories, not fixed-price packages or guarantees of services. Final scope and availability depend on the service provider and written agreement.</p>
+  <section class="wrap section how" id="how" aria-labelledby="how-title">
+    <p class="eyebrow">How it works</p>
+    <h2 id="how-title">From a few details to a plan.</h2>
+    <ol>
+      <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 20V12l9-5M3 7l9 5M7.5 4.5l9 5V13"/></svg><h3>Tell us what’s moving</h3><p>Start with the size of your space. Flag the piano, the glass table or the freight elevator you have to reserve.</p></li>
+      <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="5" rx="1.5" fill="var(--paper)"/><path d="m9 14 2 2 4-5"/></svg><h3>Get your checklist</h3><p>Save a tailored list for your home move or office visit. You can do this before you share your name or number.</p></li>
+      <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 11.5a9.5 9 0 0 1-9.5 9 11 11 0 0 1-4.2-.8L2 21l1.8-5a9.5 9 0 1 1 17.7-4.5Z"/><path d="M8 10h8m-8 4h5"/></svg><h3>Talk it through</h3><p>Send your details if you want a call or email. We’ll review your priorities and discuss the next step with you.</p></li>
+    </ol>
+  </section>
+  <section class="wrap founder" id="about" aria-labelledby="about-title">
+    <div>
+      <p class="eyebrow">About MoveMatch SF</p>
+      <h2 id="about-title">Built by a Bay Area mover.</h2>
+    </div>
+    <div>
+      <p>I’m Dmitry. I’ve spent more than four years working on Bay Area moving crews, driving trucks and preparing estimates.</p>
+      <p>Two apartments can have the same number of bedrooms. One has packed boxes by the door. The other has a piano at the top of a narrow staircase. An hourly rate alone tells you very little about either move.</p>
+      <p>I built MoveMatch SF to help you figure out what to ask for before you talk to a mover.</p>
+      <strong>Dmitry Nesterov</strong>
+      <small>Founder, MoveMatch SF</small>
     </div>
   </section>
-  <section id="office" class="section office-section" aria-labelledby="office-title"><div class="container office-grid"><div class="office-art"><div class="office-art-top"><span>MM / OFFICE</span><span>004 ↗</span></div><div class="office-art-buildings" aria-hidden="true"><div class="building building-a"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="building building-b"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="building building-c"><i></i><i></i><i></i><i></i></div></div><div class="office-art-footer">BUSINESS MOVES REQUIRE<br>BETTER PLANNING.</div></div><div class="office-copy"><div class="eyebrow light">02 / COMMERCIAL & OFFICE MOVES</div><h2 id="office-title">Your business moves.<br><em>We look closer.</em></h2><p>Office relocations involve workstations, technology, building access and downtime. That deserves an in-person look before anyone recommends a plan.</p><div class="on-site"><span class="on-site-icon">↗</span><div><strong>On-site estimate only</strong><span>Every office inquiry starts with an in-person walkthrough request. No instant office quotes or video-only estimates.</span></div></div><button type="button" class="btn btn-accent" data-start="office">Request an on-site estimate <span>↗</span></button></div></div></section>
-  <section id="how" class="section how-section"><div class="container"><div class="section-head"><div><div class="eyebrow muted">03 / THE PROCESS</div><h2>Good moves start<br><em>with good questions.</em></h2></div><p>Skip the confusing sales pitch. Understand your needs, then discuss a suitable next step.</p></div><div class="process-grid"><div class="process-card"><span class="process-num">01</span><div class="process-glyph">◈</div><h3>Tell us about it</h3><p>Where, when, how big, and what you're most concerned about.</p></div><div class="process-card"><span class="process-num">02</span><div class="process-glyph">⌁</div><h3>See a starting point</h3><p>Residential moves get a suggested style. Office moves go straight to an on-site estimate request.</p></div><div class="process-card"><span class="process-num">03</span><div class="process-glyph">↗</div><h3>Discuss next steps</h3><p>We review the details and follow up. No automatic booking or binding price.</p></div></div></div></section>
-  <section id="about" class="section about-section" aria-labelledby="about-title">
-  <div class="container about-grid">
-    <div class="about-copy">
-      <div class="eyebrow muted">04 / THE STORY</div>
-      <h2 id="about-title">Built by a mover.<br><em>Made for your priorities.</em></h2>
-      <p>After more than four years working on Bay Area moves—from crews and truck driving to preparing estimates—I noticed how often the conversation begins with an hourly rate.</p>
-      <p>But a great move isn't just a number on a quote. It's a plan that reflects what matters most to the person moving.</p>
-      <button type="button" class="text-link" data-start="residential">Let's plan yours <span aria-hidden="true">↗</span></button>
+  <section class="wrap section questions" id="faq" aria-labelledby="faq-title">
+    <div>
+      <p class="eyebrow">FAQ</p>
+      <h2 id="faq-title">Before you move</h2>
+      <a class="call" data-contact="phone" href="tel:+16506193715"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 3H4.3a1.8 1.8 0 0 0-1.8 2C3.3 14 10 20.7 19 21.5a1.8 1.8 0 0 0 2-1.8v-3a1.8 1.8 0 0 0-1.5-1.8l-3.7-.9a1.8 1.8 0 0 0-1.7.6l-1.4 1.5a15.6 15.6 0 0 1-4.8-4.8l1.5-1.4a1.8 1.8 0 0 0 .6-1.7l-1-3.8A1.8 1.8 0 0 0 7.2 3z"/></svg><span>(650) 619-3715</span></a>
     </div>
-    <aside class="founder-note" aria-labelledby="founder-title">
-      <div class="founder-note__eyebrow">A NOTE FROM THE FOUNDER</div>
-      <h3 id="founder-title">Every move has a different definition of <em>done right.</em></h3>
-      <p>Some people want to finish quickly and efficiently. Others want extra care for their belongings and peace of mind along the way.</p>
-      <p>That's why I created MoveMatch SF: to understand those priorities first and help people find the moving approach that fits—not just the hourly rate that looks best on paper.</p>
-      <div class="founder-note__signature"><strong>Dmitry Nesterov</strong><span>Founder, MoveMatch SF · 4+ years in Bay Area moving</span></div>
-    </aside>
-  </div>
-</section>
-  <section class="section cta-section"><div class="container cta-card"><div><div class="eyebrow">START WITH A BETTER PLAN</div><h2>Ready to make<br><em>your next move?</em></h2><p>Residential or office, tell us what you're planning and we'll help with the next step.</p></div><button type="button" class="btn btn-ink-outline" data-start="residential">Start your move profile <span>↗</span></button></div></section>
+    <div>
+      <details><summary>Can I see my plan without giving you my number?</summary><p>Yes. Choose your home size, priorities and any special items. You can read and save your checklist right away. We only ask for contact details if you’d like us to follow up.</p></details>
+      <details><summary>How much will my move cost?</summary><p>The amount you’re moving, travel distance, stairs, parking and packing needs all affect cost. We’ll review those details with you. The moving provider confirms pricing and services in writing.</p></details>
+      <details><summary>What if I don’t have a moving date yet?</summary><p>Choose “My date is flexible” and add a rough time frame in your notes. For an office, please still suggest a date for the on-site visit.</p></details>
+      <details><summary>What does an office walkthrough cover?</summary><p>We look at the workstations, equipment, elevator or loading dock access and the hours your building allows for moving. Office estimates require an on-site visit.</p></details>
+      <details><summary>Does sending a request book a move?</summary><p>No. We’ll contact you to discuss your request. Your move or office visit is only scheduled after you confirm the details separately.</p></details>
+    </div>
+  </section>
 </main>
-<footer class="site-footer"><div class="container footer-inner"><div class="footer-brand"><a class="brand" href="#top"><span class="brand-symbol" aria-hidden="true"><i></i><i></i></span> MoveMatch<span class="brand-sf">SF</span></a><p>Thoughtful moving plans for the Bay Area.</p></div><div class="footer-contact"><div class="footer-heading">Get in touch</div><a href="#" data-contact="phone" hidden></a><a href="#" data-contact="email" hidden></a><button type="button" data-start="residential" class="footer-link">Send an inquiry ↗</button></div><div class="footer-contact"><div class="footer-heading">Explore</div><a href="#residential">Residential styles</a><a href="#office">Office moves</a><a href="/privacy.html">Privacy</a></div></div><div class="container footer-bottom"><span>© <span id="year">2026</span> MoveMatch SF</span><span>Planning information only. No binding estimates or transportation booking through this website.</span></div></footer>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="MoveMatch SF home"><img src="/assets/favicon.svg?v=5" alt="" width="42" height="42">MoveMatch <span>SF</span></a>
+    <a data-contact="email" href="mailto:movematchsf@gmail.com">movematchsf@gmail.com</a>
+    <a data-contact="phone" href="tel:+16506193715"><span>(650) 619-3715</span></a>
+    <button class="btn lime" type="button" data-start="resume">Plan my move</button>
+  </div>
+  <div class="wrap fine"><span>© <span id="year">2026</span> MoveMatch SF</span><a href="/privacy.html">Privacy notice</a></div>
+</footer>
 
-<div class="modal-overlay" id="modal" hidden>
- <div class="wizard" role="dialog" aria-modal="true" aria-labelledby="wizard-title">
-  <div class="wizard-header"><div class="brand brand-small"><span class="brand-symbol" aria-hidden="true"><i></i><i></i></span> MoveMatch<span class="brand-sf">SF</span></div><button type="button" id="close-modal" class="close-modal" aria-label="Close move planner">×</button></div>
-  <div class="wizard-progress"><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><span id="progress-text">Step 1 of 4</span></div>
+<dialog id="planner" aria-labelledby="wizard-title">
   <form name="move-request" id="move-form" method="POST" action="/success.html" data-netlify="true" netlify-honeypot="bot-field" novalidate>
-   <input type="hidden" name="form-name" value="move-request">
-   <p class="visually-hidden"><label>Do not fill this out <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-   <!-- Legacy field aliases keep the existing Zapier SMS mappings working after the v4 upgrade. -->
-   <input type="hidden" name="customer-name" id="legacy-customer-name">
-   <input type="hidden" name="phone" id="legacy-phone">
-   <input type="hidden" name="move-type" id="legacy-move-type">
-   <input type="hidden" name="source" id="lead-source"><input type="hidden" name="campaign" id="lead-campaign"><input type="hidden" name="recommended_style" id="recommended-style"><input type="hidden" name="consultation_type" id="consultation-type"><input type="hidden" name="site_version" value="v4">
-   <fieldset class="wizard-step active" data-step="1"><legend class="visually-hidden">Move category</legend><div class="eyebrow muted">STEP 01 / THE BASICS</div><h2 id="wizard-title">What are we moving?</h2><p class="wizard-lead">Let's start with the big picture.</p><div class="option-grid"><label class="choice"><input type="radio" name="move_type" value="Residential" required><span class="choice-icon">⌂</span><strong>My home</strong><small>Apartment, house, or condo</small></label><label class="choice"><input type="radio" name="move_type" value="Office / Commercial" required><span class="choice-icon">▦</span><strong>Office / commercial</strong><small>Workspace or business relocation</small></label></div></fieldset>
-   <fieldset class="wizard-step" data-step="2"><legend class="visually-hidden">Move details</legend><div class="eyebrow muted">STEP 02 / MOVE DETAILS</div><h2>Tell us the essentials.</h2><p class="wizard-lead">A few details help us understand your move.</p><div class="form-grid"><label class="field"><span>Preferred moving date</span><input name="move_date" type="date" required></label><label class="field"><span>Pickup ZIP code</span><input name="pickup_zip" type="text" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="94110" required></label><label class="field"><span>Destination ZIP code</span><input name="destination_zip" type="text" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="94015" required></label><div class="field" data-only="residential"><label for="home-size">Home size</label><select id="home-size" name="home_size" required><option value="">Select size</option><option>Studio</option><option>1 bedroom</option><option>2 bedrooms</option><option>3 bedrooms</option><option>4+ bedrooms / house</option></select></div><div class="field" data-only="office"><label for="office-size">Approximate office size</label><select id="office-size" name="office_size" required><option value="">Select size</option><option>Under 10 workstations</option><option>10–25 workstations</option><option>26–50 workstations</option><option>50+ workstations</option><option>Other / not sure</option></select></div><div class="field full" data-only="office"><label for="office-address">Address for the on-site walkthrough</label><input id="office-address" name="office_site_address" type="text" placeholder="Street address, city, state" required></div></div></fieldset>
-   <fieldset class="wizard-step" data-step="3"><legend class="visually-hidden">Special considerations</legend><div class="eyebrow muted">STEP 03 / PRIORITIES</div><h2 id="step3-title">What matters most?</h2><p class="wizard-lead" id="step3-intro">Choose your priority, then add any special details.</p>
-    <div data-only="residential"><div class="priority-choices"><label class="priority-item"><input type="radio" name="priority" value="Budget / streamlined" required><span><b>Keep it simple</b><small>Budget and efficiency come first</small></span></label><label class="priority-item"><input type="radio" name="priority" value="Extra care" required><span><b>Extra protection</b><small>Furniture and fragile items need attention</small></span></label><label class="priority-item"><input type="radio" name="priority" value="Premium / specialty" required><span><b>Premium handling</b><small>High-value, fragile, or specialty pieces</small></span></label></div><div class="field top-space"><label for="special-items">Special items or services</label><select id="special-items" name="special_items"><option value="None selected">None / not sure</option><option>TVs / electronics</option><option>Artwork / antiques</option><option>Piano / safe / oversized pieces</option><option>Full packing / unpacking</option><option>Several special items</option></select></div></div>
-    <div data-only="office"><div class="office-in-form"><span class="onsite-tag">ON-SITE ESTIMATE REQUIRED</span><strong>We start with an in-person walkthrough.</strong><p>No phone-only or video-only estimates for office relocations. Request a preferred walkthrough date and share building constraints.</p></div><div class="form-grid"><label class="field"><span>Preferred on-site visit date</span><input type="date" name="office_visit_date" required></label><div class="field"><label for="business-access">Building access</label><select name="office_access" id="business-access"><option>Not sure yet</option><option>Elevator / loading dock</option><option>Stairs / restricted access</option><option>Multiple locations</option></select></div><div class="field full"><label for="downtime">Preferred moving window</label><select id="downtime" name="office_moving_window"><option>Flexible</option><option>Business hours</option><option>Evenings / overnight</option><option>Weekend</option></select></div></div></div>
-   </fieldset>
-   <fieldset class="wizard-step" data-step="4"><legend class="visually-hidden">Contact information</legend><div class="eyebrow muted">STEP 04 / NEXT STEP</div><h2>Let's make a plan.</h2><p class="wizard-lead" id="final-intro">Share your contact information, and we'll review your move details.</p><div class="recommended-box"><div><span class="mini-label">YOUR NEXT STEP</span><strong id="result-style">Protected move</strong></div><p id="result-copy">A suggested style — not a final quote.</p></div><div class="form-grid"><label class="field"><span>Your name</span><input name="customer_name" type="text" autocomplete="name" placeholder="Full name" maxlength="100" required></label><label class="field"><span>Phone</span><input name="customer_phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(415) 555-0100" maxlength="30" required></label><label class="field full"><span>Email</span><input name="customer_email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="150" required></label><label class="field full"><span>Anything else we should know? (optional)</span><textarea name="notes" rows="3" maxlength="1500" placeholder="Access details, building rules, timing, fragile items..."></textarea></label></div><label class="consent"><input type="checkbox" name="consent_to_contact" value="Yes" required><span>I agree to be contacted about this moving inquiry by phone or email. I understand this is not a booking or a binding quote. <a href="/privacy.html" target="_blank" rel="noopener noreferrer">Privacy policy ↗</a></span></label></fieldset>
-   <div class="wizard-actions"><button type="button" id="wizard-back" class="btn btn-ghost" hidden>← Back</button><div class="status-message" id="form-status" role="status" aria-live="polite"></div><button type="button" id="wizard-next" class="btn btn-dark">Continue ↗</button><button type="submit" id="wizard-submit" class="btn btn-accent" hidden>Send request ↗</button></div>
+    <input type="hidden" name="form-name" value="move-request">
+    <label hidden>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+    <!-- Netlify discovers these at build time. Keep the original SMS aliases. -->
+    <input type="hidden" name="customer-name">
+    <input type="hidden" name="phone">
+    <input type="hidden" name="move-type">
+    <input type="hidden" name="source">
+    <input type="hidden" name="campaign">
+    <input type="hidden" name="recommended_style">
+    <input type="hidden" name="consultation_type">
+    <input type="hidden" name="special_items">
+    <input type="hidden" name="site_version" value="v5">
+    <div class="dialog-top">
+      <div class="progress"><span id="progress-text">Step 1 of 3</span><span id="track" aria-hidden="true"></span></div>
+      <button type="button" id="close" aria-label="Close planner"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+    </div>
+    <div class="steps">
+      <h2 id="wizard-title" tabindex="-1">What’s moving?</h2>
+      <div data-step="1">
+        <fieldset class="type">
+          <legend class="sr">Move type</legend>
+          <label><input type="radio" name="move_type" value="Residential" checked><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9"/></svg>Home</label>
+          <label><input type="radio" name="move_type" value="Office / Commercial"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V3h10v18m0-13h5v13M8.5 7h.1m3 0h.1m-3.2 4h.1m3 0h.1M9 21v-5h2v5"/></svg>Office</label>
+        </fieldset>
+        <div data-for="home">
+          <label class="field">Home size<select name="home_size" required><option value="">Select size</option><option>Studio</option><option>1 bedroom</option><option>2 bedrooms</option><option>3 bedrooms</option><option>4+ bedrooms / house</option></select></label>
+          <fieldset class="priorities">
+            <legend>What matters most?</legend>
+            <label><input type="radio" name="priority" value="Budget / streamlined" required>Keep it simple and budget-friendly</label>
+            <label><input type="radio" name="priority" value="Extra care" required>Protect furniture and fragile items</label>
+            <label><input type="radio" name="priority" value="Premium / specialty" required>Plan for specialty items or full packing</label>
+          </fieldset>
+          <fieldset class="chips">
+            <legend>Anything to flag? <span>(optional)</span></legend>
+            <label><input type="checkbox" value="TVs / electronics">TVs & electronics</label>
+            <label><input type="checkbox" value="Artwork / antiques">Art & antiques</label>
+            <label><input type="checkbox" value="Piano / safe">Piano or safe</label>
+            <label><input type="checkbox" value="Full packing / unpacking">Full packing</label>
+            <label><input type="checkbox" value="Oversized furniture">Oversized furniture</label>
+          </fieldset>
+        </div>
+        <div data-for="office" hidden>
+          <p>All office estimates start with an on-site walkthrough. Choose a preferred visit date in the next step.</p>
+          <label class="field">Office size<select name="office_size" required><option value="">Select workstations</option><option>Under 10 workstations</option><option>10–25 workstations</option><option>26–50 workstations</option><option>51+ workstations</option><option>Other / not sure</option></select></label>
+          <label class="field">Building access<select name="office_access" ><option>Not sure yet</option><option>Elevator / loading dock</option><option>Stairs / restricted access</option><option>Multiple locations</option></select></label>
+          <label class="field">Preferred moving window<select name="office_moving_window" ><option>Flexible</option><option>Business hours</option><option>Evenings / overnight</option><option>Weekend</option></select></label>
+        </div>
+      </div>
+      <div data-step="2" hidden>
+        <div class="result">
+          <div id="reason"></div>
+          <details id="checklist"><summary>Your preparation checklist</summary>
+            <ul id="tasks"></ul>
+            <button type="button" id="download"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Save checklist</button>
+          </details>
+        </div>
+        <p class="next-info">To request a follow-up, add your move details.</p>
+        <div class="fields">
+          <label class="field wide" data-for="office">Office address for the walkthrough<input type="text" name="office_site_address" placeholder="Street address, city and state" maxlength="200" required></label>
+          <label class="field" data-for="office">Preferred visit date<input type="date" name="office_visit_date" required></label>
+          <label class="field">Preferred move date<input type="date" name="move_date" required></label>
+          <div data-for="home"><label class="field">Pickup access<select name="home_access" ><option>Not sure yet</option><option>Ground floor</option><option>Stairs</option><option>Elevator</option><option>Long walk or limited parking</option></select></label></div>
+          <label class="flexible wide"><input type="checkbox" name="flexible_date" value="Yes">My date is flexible</label>
+          <label class="field">Pickup ZIP code<input name="pickup_zip" inputmode="numeric" type="text" maxlength="5" pattern="[0-9]{5}" placeholder="94110" required></label>
+          <label class="field">Destination ZIP code<input name="destination_zip" inputmode="numeric" type="text" maxlength="5" pattern="[0-9]{5}" placeholder="94610" required></label>
+        </div>
+      </div>
+      <div data-step="3" hidden>
+        <p id="preview-notice" hidden>Preview only. Use sample details. Submissions are disabled here.</p>
+        <div class="review">
+          <div><strong id="summary-type"></strong><button type="button" data-edit="1" aria-label="Edit move type">Edit</button></div>
+          <div><span id="summary-route"></span><button type="button" data-edit="2" aria-label="Edit move details">Edit</button></div>
+        </div>
+        <div class="fields">
+          <label class="field">Your name<input name="customer_name" autocomplete="name" maxlength="100" required></label>
+          <label class="field">Phone number<input name="customer_phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required></label>
+          <label class="field wide">Email address<input name="customer_email" type="email" autocomplete="email" maxlength="150" required></label>
+          <label class="field wide">Notes (optional)<textarea name="notes" rows="2" maxlength="1500" placeholder="Parking, building rules or a rough time frame"></textarea></label>
+        </div>
+        <label class="consent"><input type="checkbox" name="consent_to_contact" value="Yes" required><span>I agree to be contacted by phone or email about this request. Sending it does not book a move or confirm a price. <a href="/privacy.html" target="_blank" rel="noopener">Privacy notice</a></span></label>
+      </div>
+    </div>
+    <div class="controls">
+      <div id="status" role="alert"></div>
+      <div id="fallback" hidden><a data-contact="phone" href="tel:+16506193715">Call <span>(650) 619-3715</span></a> or <a data-contact="email" href="mailto:movematchsf@gmail.com">movematchsf@gmail.com</a></div>
+      <div class="row">
+        <button type="button" class="btn outline" id="back" hidden>Back</button>
+        <button type="submit" class="btn" id="next">See my plan</button>
+      </div>
+    </div>
   </form>
- </div>
-</div>
-<noscript><div class="noscript">JavaScript is needed to use the move planner. You can enable it in your browser, or check back later.</div></noscript>
+</dialog>
 </body>
 </html>
