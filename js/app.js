@@ -274,6 +274,7 @@
     back.hidden = n === 1;
     panel.scrollTop = 0;
     title.focus({preventScroll:true});
+    window.MoveMatchAnalytics?.step(n);
   }
 
   function open(button) {
@@ -292,6 +293,7 @@
       }
     }
     modal.showModal();
+    window.MoveMatchAnalytics?.open();
     show(step);
   }
 
@@ -353,6 +355,7 @@
         body, signal:abort.signal
       });
       if (!response.ok) throw new Error('Submission failed');
+      window.MoveMatchAnalytics?.submitted();
       form.reset();
       modal.close();
       step = 1;
