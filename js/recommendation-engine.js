@@ -42,6 +42,11 @@
     if (electronics) tasks.push('Record TV sizes, photograph cable connections and label cords by device.');
     if (large) tasks.push('Measure large pieces, doorway clearances and any tight turns. Ask about disassembly.');
     if (packing) tasks.push('Set aside documents and daily essentials. Make a room-by-room packing and unpacking list.');
+    if (priority === 'Undecided' && !items.length) {
+      style = 'Not sure yet';
+      reason = 'Start with a list of what’s moving. Text me a photo of anything tricky and I’ll help you choose a plan.';
+      tasks.push('List fragile items and decide what you want to pack yourself.');
+    }
     if (style === 'Essential') tasks.push('Finish packing loose items and mark each box with its destination room.');
     if (style === 'Protected') tasks.push('List fragile furniture and mirrors. Confirm where pads, wrap or corner guards are needed.');
     if (style === 'White Glove') tasks.push('Agree on who will pack, unpack and place specialty items at the new address.');
@@ -66,13 +71,17 @@
   function aliases(data) {
     return {
       'customer-name': data.customer_name.trim(),
-      'phone': data.customer_phone.trim(),
+      'phone': (data.customer_phone || '').trim(),
       'move-type': data.move_type === 'Office / Commercial' ? 'Office / Commercial Space' : data.home_size
     };
   }
   function encodeRequest(data) {
-    for (const key of ['customer_name','customer_phone','customer_email','notes','office_site_address']) {
+    for (const key of ['customer_name','customer_phone','customer_email','notes','office_site_address','moving_from','moving_to']) {
       if (data.has(key)) data.set(key,data.get(key).trim());
+    }
+    // Keep previous ZIP fields for integrations when a postal code was supplied.
+    for (const [from,to] of [['moving_from','pickup_zip'],['moving_to','destination_zip']]) {
+      if (data.has(from)) data.set(to, data.get(from).match(/\b\d{5}\b/)?.[0] || '');
     }
     const mapped = aliases(Object.fromEntries(data));
     Object.entries(mapped).forEach(([name,v]) => data.set(name,v));

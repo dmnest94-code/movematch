@@ -19,26 +19,56 @@
   const visit = field('office_visit_date');
   const flexible = field('flexible_date');
   const query = new URLSearchParams(location.search);
-  const preview = location.protocol === 'file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
-    || /^deploy-preview-\d+--.+\.netlify\.app$/.test(location.hostname);
-  field('source').value = (query.get('utm_source') || query.get('source') || 'website').slice(0,120);
-  field('campaign').value = (query.get('utm_campaign') || 'organic').slice(0,120);
+  const preview = ![config.siteUrl,'https://www.movematchsf.com'].includes(location.origin);
+  const confirm = $('#confirmation');
+  const contact = $('#message');
+  const analytics = window.MoveMatchAnalytics;
+  function attribute() {
+    field('source').value = (query.get('utm_source') || query.get('source') || 'website').slice(0,120);
+    field('campaign').value = (query.get('utm_campaign') || 'organic').slice(0,120);
+  }
+  attribute();
   $('#year').textContent = new Date().getFullYear();
   let step = 1;
   let sending = false;
   let opener;
 
-  $$('[data-contact="phone"]').forEach(a => {
-    a.hidden = !config.phoneE164;
-    a.href = 'tel:' + config.phoneE164;
-    $('span',a).textContent = config.phoneDisplay;
-    a.setAttribute('aria-label','Call ' + config.phoneDisplay);
+  const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const mobile = isApple || /Android|Mobile/i.test(navigator.userAgent);
+  const textBody = 'Hey Dmitry! I’m planning a move in the Bay Area. Could you help me get an estimate?';
+  const photoBody = 'Hi Dmitry! I’m not sure which plan fits my move. Could you take a look at this photo?';
+  const sms = body => 'sms:' + config.phoneE164 + (isApple ? '&' : '?') + 'body=' + encodeURIComponent(body);
+  $$('[data-contact]').forEach(link => {
+    const kind = link.dataset.contact;
+    link.hidden = !(kind === 'email' ? config.email : config.phoneE164);
+    if (kind === 'email') {
+      link.href = 'mailto:' + config.email + '?subject=Help%20with%20my%20move';
+      if (link.textContent.includes('@')) $('span',link).textContent = config.email;
+    } else if (kind === 'phone') {
+      link.href = 'tel:' + config.phoneE164;
+      if (/\d/.test(link.textContent)) $('span',link).textContent = config.phoneDisplay;
+      link.setAttribute('aria-label','Call Dmitry at ' + config.phoneDisplay);
+    } else {
+      link.href = sms(link.dataset.entry === 'photo' ? photoBody : textBody);
+    }
+    link.addEventListener('click', e => {
+      analytics?.contact(kind);
+      if (kind !== 'text' || mobile || e.metaKey || e.ctrlKey) return;
+      e.preventDefault();
+      $('#compose').href = link.href;
+      $('.number',contact).textContent = config.phoneDisplay;
+      $('.sms-code',contact).hidden = config.phoneE164 !== '+16506193715';
+      $('#draft-help').textContent = $('.sms-code',contact).hidden
+        ? 'Text me your moving date and the two neighborhoods. Photos welcome.'
+        : 'Scan with your phone to start a text. You can add photos in your messaging app.';
+      contact.showModal();
+    });
   });
-  $$('[data-contact="email"]').forEach(a => {
-    a.hidden = !config.email;
-    a.href = 'mailto:' + config.email;
-    a.textContent = config.email;
-  });
+  $('.dismiss',contact).addEventListener('click',() => contact.close());
+  $$('.plan-list details').forEach(card => card.addEventListener('toggle',() => {
+    if (card.open) analytics?.plan('open',$('[data-plan]',card).dataset.plan);
+  }));
 
   function toggleMenu(open) {
     $('#navigation').classList.toggle('open',open);
@@ -184,12 +214,24 @@
 
   function switchType() {
     const type = office() ? 'office' : 'home';
-    $$('[data-for]', form).forEach(group => {
+    $$('[data-for]',form).forEach(group => {
       group.hidden = group.dataset.for !== type;
-      $$('input,select,textarea', group).forEach(control => control.disabled = group.hidden);
+      $$('input,select,textarea', group).forEach(el => el.disabled = group.hidden);
     });
     syncDates();
-    next.textContent = office() ? 'Plan my walkthrough' : 'See my plan';
+  }
+
+  function channel() {
+    const reply = value('preferred_reply');
+    for (const key of ['customer_phone','customer_email']) {
+      const active = (key === 'customer_email') === (reply === 'Email');
+      const control = field(key);
+      control.disabled = !active;
+      control.required = active;
+      control.closest('label').hidden = !active;
+    }
+    const mode = {Text:'text',Email:'email',Call:'phone'}[reply];
+    $('#consent-text').textContent = 'I agree to be contacted by ' + mode + ' about this request.';
   }
 
   function plan() {
@@ -206,6 +248,7 @@
     field('consultation_type').value = result.consultation;
     field('special_items').value = items().join(', ') || 'None selected';
     field('special_items').disabled = office();
+    $('#match').textContent = result.title;
     $('#reason').textContent = result.reason;
     $('#tasks').replaceChildren(...result.tasks.map(item => {
       const li = document.createElement('li');
@@ -232,15 +275,19 @@
   }
 
   function summary(result) {
-    const formatted = val => new Date(val + 'T12:00:00').toLocaleDateString('en-US',
+    const formatted = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US',
       {month:'short',day:'numeric',year:'numeric'});
-    const route = value('pickup_zip') + ' to ' + value('destination_zip');
     const when = flexible.checked ? 'Flexible date' : formatted(date.value);
-    $('#summary-type').textContent = office() ? 'Office · ' + value('office_size') : result.style + ' · ' + value('home_size');
-    const lines = [route + ' · ' + when];
-    if (office()) lines.push('On-site visit requested for ' + formatted(visit.value), value('office_site_address'));
-    else if (items().length) lines.push(items().join(', '));
-    $('#summary-route').textContent = lines.join('\n');
+    $('#summary-route').textContent = value('moving_from') + ' to ' + value('moving_to');
+    const lines = [when + ' · ' + value(office() ? 'office_size' : 'home_size')];
+    if (office()) lines.push('Visit requested for ' + formatted(visit.value),value('office_site_address'));
+    else {
+      const selected = field('priority').selectedOptions[0].textContent;
+      lines[0] += ' · ' + selected;
+      if (selected !== result.style) lines.push('Suggested plan: ' + result.style);
+      if (items().length) lines.push(items().join(', '));
+    }
+    $('#summary-type').textContent = lines.join('\n');
   }
 
   function clearErrors() {
@@ -252,63 +299,73 @@
     });
   }
 
+  function submitText() {
+    return office() ? 'Request an on-site visit' : 'Send my request';
+  }
+
   function show(n) {
     step = n;
     clearErrors();
-    $$('[data-step]').forEach(part => part.hidden = Number(part.dataset.step) !== n);
+    $$('[data-step]',form).forEach(part => part.hidden = Number(part.dataset.step) !== n);
     switchType();
+    channel();
+    const result = populatePlan();
     const title = $('#wizard-title');
-    if (n === 1) title.textContent = 'What’s moving?';
-    if (n === 2) {
-      title.textContent = populatePlan().title;
-      next.textContent = 'Contact details';
-    }
-    if (n === 3) {
-      title.textContent = 'Review your request';
+    if (n === 1) {
+      title.textContent = office() ? 'Plan an office move' : 'Plan my move';
+      next.textContent = 'Continue';
+    } else {
+      title.textContent = 'How can I reach you?';
       $('#preview-notice').hidden = !preview;
-      summary(populatePlan());
-      next.textContent = office() ? 'Request a visit' : 'Send request';
+      summary(result);
+      next.textContent = submitText();
+      analytics?.step(n);
     }
-    $('#track').style.setProperty('--pct', (n / 3 * 100) + '%');
-    $('#progress-text').textContent = 'Step ' + n + ' of 3';
+    $('#progress-text').textContent = 'Step ' + n + ' of 2';
     back.hidden = n === 1;
-    panel.scrollTop = 0;
     title.focus({preventScroll:true});
-    window.MoveMatchAnalytics?.step(n);
+    modal.scrollTop = 0;
   }
 
   function open(button) {
-    opener = button;
+    opener = button.closest('nav') && menu.offsetWidth ? menu : button;
     const type = button.dataset.start;
     const choice = button.dataset.plan;
     if (type !== 'resume') {
       const isOffice = type === 'office';
-      if (isOffice !== office()) field('consent_to_contact').checked = false;
-      if (isOffice !== office() || choice) step = 1;
+      if (isOffice !== office() || choice) {
+        field('consent_to_contact').checked = false;
+        $('#extras').open = $('#checklist').open = false;
+        step = 1;
+      }
       field('move_type').value = isOffice ? 'Office / Commercial' : 'Residential';
       if (choice) {
         field('priority').value = {
-          Essential:'Budget / streamlined', Protected:'Extra care', 'White Glove':'Premium / specialty'
+          Essential:'Budget / streamlined',Protected:'Extra care','White Glove':'Premium / specialty'
         }[choice];
+        analytics?.plan('choose',choice);
       }
     }
     modal.showModal();
-    window.MoveMatchAnalytics?.open();
+    analytics?.open();
     show(step);
   }
 
   function invalid(control) {
     const val = control.value.trim();
-    if (control.name === 'priority' && !value('priority')) return 'Choose the priority that fits your move.';
     if (control.type === 'checkbox' && control.required && !control.checked) return 'Please confirm we can contact you about this request.';
     if (control.required && !val) {
       if (control.type === 'date') return control === visit ? 'Choose a preferred visit date.' : 'Choose a moving date or mark it as flexible.';
       if (control.tagName === 'SELECT') return office() ? 'Choose your office size.' : 'Choose your home size.';
+      if (control.name === 'moving_from') return 'Where are you moving from?';
+      if (control.name === 'moving_to') return 'Where are you moving to?';
       return 'Please enter ' + control.closest('label').firstChild.textContent.toLowerCase().trim() + '.';
     }
     if (control.type === 'date' && val < control.min) return 'Please choose today or a future date.';
     if (control === visit && visit.max && val > visit.max) return 'The visit must be on or before the move date.';
-    if (control.name.endsWith('_zip') && !/^\d{5}$/.test(val)) return 'Enter a five-digit ZIP code.';
+    if (/^moving_(from|to)$/.test(control.name) && (val.length < 2 || (/^\d+$/.test(val) && val.length !== 5))) {
+      return 'Enter a neighborhood, city or five-digit ZIP code.';
+    }
     if (control.name === 'customer_phone' && !engine.hasPlausiblePhone(val)) return 'Enter a valid phone number, including the area or country code.';
     if (control.type === 'email' && !control.validity.valid) return 'Enter a valid email address.';
     if (!control.validity.valid) return 'Please check this field.';
@@ -336,7 +393,7 @@
     sending = flag;
     next.disabled = back.disabled = $('#close').disabled = flag;
     panel.inert = flag;
-    next.textContent = flag ? 'Sending…' : (office() ? 'Request a visit' : 'Send request');
+    next.textContent = flag ? 'Sending…' : submitText();
   }
 
   async function send() {
@@ -351,40 +408,53 @@
     const timer = setTimeout(() => abort.abort(),18000);
     try {
       const response = await fetch('/', {
-        method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
-        body, signal:abort.signal
+        method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body,signal:abort.signal
       });
       if (!response.ok) throw new Error('Submission failed');
-      window.MoveMatchAnalytics?.submitted();
-      form.reset();
-      modal.close();
-      step = 1;
-      location.assign('/success.html');
     } catch {
-      status.textContent = 'We couldn’t confirm delivery. Your details are still here. Try again or contact us directly.';
+      status.textContent = 'I couldn’t confirm delivery. Your details are still here. Try again or contact me directly.';
       $('#fallback').hidden = false;
+      return;
     } finally {
       clearTimeout(timer);
       setBusy(false);
     }
+    const reply = {Text:'text you',Email:'email you',Call:'give you a call'}[value('preferred_reply')];
+    $('#next-steps').textContent = 'I’ll review the details and ' + reply +
+      (office() ? ' to arrange an on-site visit.' : ' about the next steps for your move.');
+    form.reset();
+    field('move_type').value = 'Residential';
+    attribute();
+    $('#extras').open = $('#checklist').open = false;
+    step = 1;
+    modal.close();
+    confirm.showModal();
+    confirm.scrollTop = 0;
+    analytics?.submitted();
   }
 
   $$('[data-start],[data-plan]').forEach(button => button.addEventListener('click', () => open(button)));
   $('#close').addEventListener('click', () => modal.close());
-  modal.addEventListener('cancel', e => { if (sending) e.preventDefault(); });
-  modal.addEventListener('close', () => opener?.focus({preventScroll:true}));
-  $('#download').addEventListener('click', saveList);
-  back.addEventListener('click', () => show(step - 1));
-  $$('[data-edit]').forEach(button => button.addEventListener('click', () => show(Number(button.dataset.edit))));
-  form.addEventListener('input', clearErrors);
+  modal.addEventListener('cancel',e => { if (sending) e.preventDefault(); });
+  modal.addEventListener('close',() => { if (!confirm.open) opener?.focus({preventScroll:true}); });
+  $$('button',confirm).forEach(el => el.addEventListener('click',() => confirm.close()));
+  confirm.addEventListener('close',() => opener?.focus({preventScroll:true}));
+  $('#download').addEventListener('click',saveList);
+  back.addEventListener('click',() => show(1));
+  $('#edit').addEventListener('click',() => show(1));
+  form.addEventListener('input',clearErrors);
   form.addEventListener('change', e => {
     const control = e.target;
-    if (control.name === 'move_type') {
+    if (control.name === 'preferred_reply') {
       field('consent_to_contact').checked = false;
-      switchType();
+      channel();
     }
     if (control === date || control === flexible) syncDates();
-    if (control.name === 'home_access') populatePlan();
+    if (step === 1) {
+      field('consent_to_contact').checked = false;
+      populatePlan();
+    }
   });
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -392,7 +462,9 @@
     clearErrors();
     syncDates();
     for (let n = 1; n <= step; n++) if (!validate(n)) return;
-    if (step < 3) show(step + 1);
+    if (step === 1) show(2);
     else await send();
   });
+
+  if (location.hash === '#how') $('#how').open = true;
 })();

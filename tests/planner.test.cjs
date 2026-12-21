@@ -77,3 +77,60 @@ test('Static Netlify form declares all original fields and matches the planner o
     assert.ok(html.includes('name="' + name + '"'),name);
   for (const v of [...options,...priorities]) assert.ok(html.includes('value="' + v + '"'),v);
 });
+
+test('Email-only lead and neighborhood names are supported without a hidden phone', () => {
+  const data = new FormData();
+  const fields = {'form-name':'move-request',customer_name:' Sam ',preferred_reply:'Email',customer_email:' a@example.com ',
+    home_size:'Studio',moving_from:' North Beach ',moving_to:'Oakland 94612',source:'uber',campaign:'headrest_sign'};
+  for (const [key,value] of Object.entries(fields)) data.append(key,value);
+  const payload = new URLSearchParams(encodeRequest(data));
+  assert.equal(payload.get('customer_email'),'a@example.com');
+  assert.equal(payload.get('phone'),'');
+  assert.equal(payload.get('customer-name'),'Sam');
+  assert.equal(payload.get('moving_from'),'North Beach');
+  assert.equal(payload.get('destination_zip'),'94612');
+  assert.equal(payload.get('preferred_reply'),'Email');
+  assert.equal(payload.has('customer_phone'),false);
+});
+
+test('An undecided customer gets a real checklist without being assigned Essential', () => {
+  const x = recommend({...home,priority:'Undecided'});
+  assert.equal(x.style,'Not sure yet');
+  assert.ok(x.tasks.length >= 3);
+  assert.equal(recommend({...home,priority:'Undecided',items:['TVs / electronics']}).style,'Protected');
+});
+
+test('Opt-in analytics separates channel taps from submissions, strips untrusted data and respects opt-out', () => {
+  const vm = require('node:vm');
+  const siteUrl = 'https://movematchsf.com';
+  const window = {MOVEMATCH_CONFIG:{siteUrl,analyticsMeasurementId:'G-TEST123'}};
+  const location = {origin:siteUrl,hostname:'movematchsf.com',search:'?utm_source=uber&utm_campaign=business_card&name=SamplePrivateInfo',reload(){}};
+  window.location = location;
+  let choose, added = 0;
+  const toggle = {setAttribute(){},addEventListener(type,handler){choose=handler}};
+  const document = {
+    getElementById: id => id === 'analytics-toggle' ? toggle : {},
+    referrer:'',cookie:'',head:{append(){added++}}, createElement:()=>({})
+  };
+  const localStorage = {getItem(){return null},setItem(){}};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../js/analytics.js'),'utf8'),
+    {document,location,window,localStorage,URL,URLSearchParams});
+  const a = window.MoveMatchAnalytics;
+  a.open(); a.contact('phone'); a.step(2); a.submitted();
+  assert.equal(added,0);
+  assert.equal(window.dataLayer,undefined);
+  choose();
+  assert.equal(added,1);
+  const events = () => window.dataLayer.filter(d=>d[0]==='event').map(d=>d[1]);
+  a.contact('text'); a.contact('phone'); a.contact('email'); a.contact('SamplePrivateInfo');
+  a.plan('open','Protected'); a.plan('choose','Protected'); a.plan('open','SamplePrivateInfo');
+  a.open(); a.open(); a.step(2); a.step(2);
+  assert.deepEqual(Array.from(events()),['page_view','text_click','phone_click','email_click','plan_open','plan_select','planner_open','planner_step_2']);
+  assert.equal(window.dataLayer.find(i=>i[0]==='event')[2].traffic_origin,'qr');
+  assert.doesNotMatch(JSON.stringify(window.dataLayer),/SamplePrivateInfo/);
+  a.submitted();
+  choose();
+  a.submitted(); a.contact('text');
+  assert.equal(events().filter(e=>e==='generate_lead').length,1);
+  assert.equal(events().filter(e=>e==='text_click').length,1);
+});

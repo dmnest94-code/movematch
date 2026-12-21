@@ -1,7 +1,7 @@
-# MoveMatch GA4 setup
+# Optional analytics
 
-1. In the MoveMatch-owned GA4 web stream disable **Enhanced Measurement** entirely before activation. Do not enable Google Signals, user-provided data, or ads personalization. Set an appropriate data retention period in GA4.
-2. Add that web stream’s public G- measurement ID to `analyticsMeasurementId` in `js/config.js`. A blank value disables everything including the preference control.
-3. Use `https://movematchsf.com/?utm_source=chatgpt_ads&utm_medium=paid&utm_campaign=movematch` as the ad landing URL.
-4. In GA4 create an event-scoped custom dimension for `traffic_origin`, then compare landing `page_view` → `planner_open` → `planner_step_2` → `planner_step_3` → `generate_lead`. GA4 engagement time measures foreground activity; only visits that opted in are represented. Use the count of consented landing sessions, not ads clicks, as the funnel denominator.
-5. Test with synthetic fields: no Google network before opt-in, no raw form entries/URL query/referrer in GA requests afterward, no lead on a failed POST, one lead on a confirmed POST. Turn analytics off again and check collection stops. The script only runs on the configured origin.
+Keep Enhanced Measurement, Google Signals, user-provided data, and ads personalization disabled. The public web stream ID is in `js/config.js`. GA loads only on the canonical origin after opt-in. Visitors can change their preference at the bottom of the page.
+
+The current form funnel is `page_view` → `planner_open` → `planner_step_2` → `generate_lead`. The final event requires an accepted POST. Only the first open and advance per page are counted. No third step is required in this version. Contact taps (`text_click`, `phone_click`, `email_click`) do not verify any message or call. Plan interactions are `plan_open` and `plan_select`. Use event-scoped dimensions `traffic_origin` and `plan_name` for source and plan breakdowns. Never send form answers, message content, raw referrers or query strings.
+
+The ad landing URL is https://movematchsf.com/?utm_source=chatgpt_ads&utm_medium=paid&utm_campaign=movematch. Printed business card and headrest campaigns count as QR traffic in GA, retaining their original source and campaign fields in Netlify.
