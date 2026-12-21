@@ -13,16 +13,17 @@
   const named = (params.get('utm_source') || params.get('source') || '').toLowerCase();
   let host = '';
   try { host = new URL(document.referrer).hostname; } catch {}
+  const print = named === 'uber' && ['business_card','headrest_sign'].includes(params.get('utm_campaign'));
   const source = ['chatgpt_ads','openai_ads'].includes(named) ? 'chatgpt_ads'
     : named === 'reddit' || /(^|\.)reddit\.com$/.test(host) ? 'reddit'
-    : ['qr','business_card','headrest'].includes(named) ? 'qr'
+    : print || ['qr','business_card','headrest'].includes(named) ? 'qr'
     : /(^|\.)chatgpt\.com$/.test(host) ? 'chatgpt'
     : host && host !== location.hostname ? 'other_referral' : 'direct_or_unknown';
   const seen = new Set();
 
-  function send(event) {
+  function send(event,fields = {}) {
     if (!allowed || !started) return;
-    window.gtag('event', event, {send_to:id, traffic_origin:source, transport_type:'beacon'});
+    window.gtag('event', event, {...fields, send_to:id, traffic_origin:source, transport_type:'beacon'});
   }
 
   function start() {
@@ -94,11 +95,22 @@
       send('planner_open');
     },
     step(n) {
-      if (!allowed || (n !== 2 && n !== 3)) return;
+      if (!allowed || n !== 2) return;
       const event = 'planner_step_' + n;
       if (seen.has(event)) return;
       seen.add(event);
       send(event);
+    },
+    contact(channel) {
+      // Only these constant event names leave the page. Never pass a link or draft.
+      if (channel === 'phone') send('phone_click');
+      if (channel === 'text') send('text_click');
+      if (channel === 'email') send('email_click');
+    },
+    plan(action, choice) {
+      if (!['Essential','Protected','White Glove'].includes(choice)) return;
+      if (action === 'open') send('plan_open',{plan_name:choice});
+      if (action === 'choose') send('plan_select',{plan_name:choice});
     },
     submitted() { send('generate_lead'); }
   });
